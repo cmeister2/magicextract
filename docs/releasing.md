@@ -1,7 +1,7 @@
 # Releasing
 
 Release tooling is a private Node project alongside the Rust crate. Use
-**Node 24.15.0 or newer**; CI selects Node 24.
+**Node 26.13.0 or newer**. CI selects a compatible Node 26 release.
 
 The crate package contains Rust sources, the extraction example, standalone
 procedural tests, and documentation. Saved image corpora, their evaluator, and
