@@ -1225,12 +1225,8 @@ fn plausible_quadrilateral(corners: &[Point; 4]) -> bool {
             return false;
         }
     }
-    if lengths[0].max(lengths[2]) > lengths[0].min(lengths[2]) * 2.0
-        || lengths[1].max(lengths[3]) > lengths[1].min(lengths[3]) * 2.0
-    {
-        return false;
-    }
-    true
+    !(lengths[0].max(lengths[2]) > lengths[0].min(lengths[2]) * 2.0
+        || lengths[1].max(lengths[3]) > lengths[1].min(lengths[3]) * 2.0)
 }
 
 #[cfg(test)]
