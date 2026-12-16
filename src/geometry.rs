@@ -18,11 +18,7 @@ pub(crate) fn rectify(
     width: u32,
     height: u32,
 ) -> Option<RgbImage> {
-    let from = corners.map(|point| (point.x, point.y));
-    let right = (width - 1) as f32;
-    let bottom = (height - 1) as f32;
-    let to = [(0.0, 0.0), (right, 0.0), (right, bottom), (0.0, bottom)];
-    let projection = Projection::from_control_points(from, to)?;
+    let projection = crop_projection(corners, width, height)?;
     let mut crop = RgbImage::new(width, height);
     warp_into(
         source,
@@ -46,20 +42,8 @@ pub(crate) fn rectify_checked(
     width: u32,
     height: u32,
 ) -> Option<RgbImage> {
-    let from = corners.map(|point| (point.x, point.y));
-    let right = (width - 1) as f32;
-    let bottom = (height - 1) as f32;
-    let to = [(0.0, 0.0), (right, 0.0), (right, bottom), (0.0, bottom)];
-    let projection = Projection::from_control_points(from, to)?;
+    let projection = crop_projection(corners, width, height)?;
     let inverse = projection.invert();
-    for (source_point, destination_point) in from.into_iter().zip(to) {
-        if !accurate_control_point(projection * source_point, destination_point)
-            || !accurate_control_point(inverse * destination_point, source_point)
-        {
-            return None;
-        }
-    }
-
     // Even a finite control-point fit must not expose the dependency's sampler
     // to nonfinite or overflowing coordinates elsewhere in the output. A valid
     // convex map stays within the source bounds, allowing half a pixel for
@@ -91,6 +75,31 @@ pub(crate) fn rectify_checked(
         &mut crop,
     );
     (!invalid_sample.load(Ordering::Relaxed)).then_some(crop)
+}
+
+/// Fit the crop and verify both directions before sampling. The control-point
+/// solver can return a finite but inaccurate transform even for an ordinary
+/// rotated rectangle. Swapping the point sets gives a different linear system
+/// for the same projective map. Accept that fit only if it passes the same checks.
+fn crop_projection(corners: &[Point; 4], width: u32, height: u32) -> Option<Projection> {
+    let from = corners.map(|point| (point.x, point.y));
+    let right = (width - 1) as f32;
+    let bottom = (height - 1) as f32;
+    let to = [(0.0, 0.0), (right, 0.0), (right, bottom), (0.0, bottom)];
+    let accurate = |projection: &Projection| {
+        let inverse = projection.invert();
+        from.into_iter().zip(to).all(|(source, destination)| {
+            accurate_control_point(*projection * source, destination)
+                && accurate_control_point(inverse * destination, source)
+        })
+    };
+    Projection::from_control_points(from, to)
+        .filter(accurate)
+        .or_else(|| {
+            Projection::from_control_points(to, from)
+                .map(|inverse| inverse.invert())
+                .filter(accurate)
+        })
 }
 
 /// Require finite control-point mappings with at most half a pixel of error.
