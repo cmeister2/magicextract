@@ -106,6 +106,44 @@ fn rectifies_perspective_landmarks_and_matches_extraction() {
     assert_eq!(supplied, cards[0].image);
 }
 
+/// The rotated silver-border outline exposed a platform-dependent bad fit.
+#[test]
+fn maps_rotated_subpixel_corners_to_the_crop_edges() {
+    let corners = [
+        Point {
+            x: 98.66156,
+            y: 150.41077,
+        },
+        Point {
+            x: 271.5338,
+            y: 96.91258,
+        },
+        Point {
+            x: 346.1832,
+            y: 341.10278,
+        },
+        Point {
+            x: 172.9734,
+            y: 393.72958,
+        },
+    ];
+    let mut image = RgbImage::from_pixel(400, 400, TABLE);
+    for corner in corners {
+        draw_filled_circle_mut(
+            &mut image,
+            (corner.x.round() as i32, corner.y.round() as i32),
+            3,
+            FACE,
+        );
+    }
+    let crop = sized_extractor(250, 350)
+        .rectify(&DynamicImage::ImageRgb8(image), &corners)
+        .unwrap();
+    for (x, y) in [(0, 0), (249, 0), (249, 349), (0, 349)] {
+        assert_eq!(*crop.get_pixel(x, y), FACE);
+    }
+}
+
 /// Caller order selects output orientation instead of canonicalizing the outline.
 #[test]
 fn preserves_corner_order_and_half_turn_orientation() {
