@@ -22,10 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: cmeister2/evenflow@53a6a89a3516f1d95865b4ca9d3443df29d77d97 # main
+      - uses: cmeister2/evenflow@4608a7770d096a6db7894c35451683edfa4e1c9c # 0.4.0
         with:
-          # renovate: datasource=github-releases depName=cmeister2/evenflow
-          version: '0.3.3'
           strict: 'true'
 
   rust:

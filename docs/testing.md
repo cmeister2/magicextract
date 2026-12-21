@@ -42,9 +42,9 @@ before running those optional local tools.
 ## Flow comments
 
 CI also requires [Evenflow](https://github.com/cmeister2/evenflow) in strict mode.
-The action commit and binary version are pinned in the
-[workflow](../.github/workflows/ci.yml). Renovate tracks both the action reference
-and the annotated binary release. Install that binary version locally, then run:
+Renovate updates the action SHA and release tag together in the
+[workflow](../.github/workflows/ci.yml). The action installs the matching binary.
+For local runs, install the release shown in the comment next to the SHA.
 
 ```sh
 evenflow check . --strict
