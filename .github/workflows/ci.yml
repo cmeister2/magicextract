@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: cmeister2/evenflow@4608a7770d096a6db7894c35451683edfa4e1c9c # 0.4.0
+      - uses: cmeister2/evenflow@f34361aff4f084338d1524ddf7a83506c04dcade # 0.6.0
         with:
           strict: 'true'
 
